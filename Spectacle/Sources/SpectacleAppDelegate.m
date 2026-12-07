@@ -31,6 +31,10 @@
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
+  // 测试宿主不注册全局热键、写入用户配置或弹出辅助功能授权窗口。
+  if (NSClassFromString(@"XCTestCase")) {
+    return;
+  }
   NSNotificationCenter *notificationCenter = [NSNotificationCenter defaultCenter];
   NSNotificationCenter *workspaceNotificationCenter = [NSWorkspace sharedWorkspace].notificationCenter;
   [notificationCenter addObserver:self
@@ -94,7 +98,7 @@
   _shortcutManager = [[SpectacleShortcutManager alloc] initWithShortcutStorage:_shortcutStorage];
   SpectacleWindowPositionCalculator *windowPositionCalculator = [[SpectacleWindowPositionCalculator alloc] initWithErrorHandler:^(NSString *errorMessage) {
     NSAlert *alert = [NSAlert new];
-    alert.alertStyle = NSWarningAlertStyle;
+    alert.alertStyle = NSAlertStyleWarning;
     alert.messageText = @"Encountered an unexpected error";
     alert.informativeText = errorMessage;
     [alert runModal];
@@ -240,12 +244,12 @@
 
 - (IBAction)disableOrEnableShortcutsForAnHour:(id)sender
 {
-  NSInteger newMenuItemState = NSMixedState;
+  NSInteger newMenuItemState = NSControlStateValueMixed;
   if (_shortcutsAreDisabledForAnHour) {
     _shortcutsAreDisabledForAnHour = NO;
     [_disableShortcutsForAnHourTimer invalidate];
     [self enableShortcutsIfPermitted];
-    newMenuItemState = NSOffState;
+    newMenuItemState = NSControlStateValueOff;
   } else {
     _shortcutsAreDisabledForAnHour = YES;
     _disableShortcutsForAnHourTimer = [NSTimer scheduledTimerWithTimeInterval:3600
@@ -254,7 +258,7 @@
                                                                      userInfo:nil
                                                                       repeats:NO];
     [_shortcutManager unregisterShortcuts];
-    newMenuItemState = NSOnState;
+    newMenuItemState = NSControlStateValueOn;
   }
   self.disableShortcutsForAnHourMenuItem.state = newMenuItemState;
 }
@@ -265,11 +269,11 @@
   if ([_disabledApplications containsObject:frontmostApplication.bundleIdentifier]) {
     [_disabledApplications removeObject:frontmostApplication.bundleIdentifier];
     [self enableShortcutsIfPermitted];
-    self.disableShortcutsForApplicationMenuItem.state = NSOffState;
+    self.disableShortcutsForApplicationMenuItem.state = NSControlStateValueOff;
   } else {
     [_disabledApplications addObject:frontmostApplication.bundleIdentifier];
     [_shortcutManager unregisterShortcuts];
-    self.disableShortcutsForApplicationMenuItem.state = NSOnState;
+    self.disableShortcutsForApplicationMenuItem.state = NSControlStateValueOn;
   }
   [NSUserDefaults.standardUserDefaults setObject:_disabledApplications.allObjects forKey:@"DisabledApplications"];
 }
@@ -281,6 +285,13 @@
   NSURL *scriptURL = [applicationBundle URLForResource:@"Security & Privacy System Preferences" withExtension:@"scpt"];
   [[NSApplication sharedApplication] stopModal];
   [self.accessiblityAccessDialogWindow orderOut:self];
+  // 新版系统设置不再沿用旧偏好设置面板的 AppleScript 层级。
+  if (@available(macOS 13.0, *)) {
+    NSURL *accessibilityURL = [NSURL URLWithString:@"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"];
+    if ([[NSWorkspace sharedWorkspace] openURL:accessibilityURL]) {
+      return;
+    }
+  }
   if (![[[NSAppleScript alloc] initWithContentsOfURL:scriptURL error:nil] executeAndReturnError:nil]) {
     [[NSWorkspace sharedWorkspace] openURL:preferencePaneURL];
   }
@@ -310,10 +321,19 @@
   _statusItem = [[NSStatusBar systemStatusBar] statusItemWithLength:NSVariableStatusItemLength];
   NSImage *statusImage = [NSBundle.mainBundle imageForResource:@"Spectacle Status Item"];
   [statusImage setTemplate:YES];
-  _statusItem.highlightMode = YES;
-  _statusItem.image = statusImage;
+  // 10.10 起使用按钮 API，旧系统保留原菜单栏行为。
+  if (@available(macOS 10.10, *)) {
+    _statusItem.button.image = statusImage;
+    _statusItem.button.toolTip = [@"Spectacle " stringByAppendingString:SpectacleUtilities.applicationVersion];
+  } else {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    _statusItem.highlightMode = YES;
+    _statusItem.image = statusImage;
+    _statusItem.toolTip = [@"Spectacle " stringByAppendingString:SpectacleUtilities.applicationVersion];
+#pragma clang diagnostic pop
+  }
   _statusItem.menu = _statusItemMenu;
-  _statusItem.toolTip = [@"Spectacle " stringByAppendingString:SpectacleUtilities.applicationVersion];
 }
 
 - (void)disableStatusItem
@@ -392,9 +412,9 @@
       [NSString stringWithFormat:NSLocalizedString(@"MenuItemTitleDisableShortcutsForApplication", @"The menu item title that displays the application to disable shortcuts for"), frontmostApplication.localizedName];
   }
   if ([_disabledApplications containsObject:frontmostApplication.bundleIdentifier]) {
-    self.disableShortcutsForApplicationMenuItem.state = NSOnState;
+    self.disableShortcutsForApplicationMenuItem.state = NSControlStateValueOn;
   } else {
-    self.disableShortcutsForApplicationMenuItem.state = NSOffState;
+    self.disableShortcutsForApplicationMenuItem.state = NSControlStateValueOff;
   }
 }
 

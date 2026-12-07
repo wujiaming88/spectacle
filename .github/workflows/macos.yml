@@ -1,0 +1,51 @@
+name: macOS compatibility
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: xcode-27
+            arch: arm64
+          - runner: macos-26-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Inspect toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          uname -m
+      - name: Install Carthage
+        run: command -v carthage || brew install carthage
+      - name: Build dependencies
+        run: scripts/bootstrap.sh
+      - name: Run regression tests on the native architecture
+        run: |
+          xcodebuild -project Spectacle.xcodeproj -scheme 'Spectacle Modern' \
+            -destination 'platform=macOS,arch=${{ matrix.arch }}' \
+            -derivedDataPath build/DerivedData test
+      - name: Build universal release
+        run: |
+          xcodebuild -project Spectacle.xcodeproj -scheme 'Spectacle Modern' \
+            -configuration 'Modern Release' -derivedDataPath build/DerivedData \
+            ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
+          for binary in \
+            'build/DerivedData/Build/Products/Modern Release/Spectacle.app/Contents/MacOS/Spectacle' \
+            'build/DerivedData/Build/Products/Modern Release/Spectacle.app/Contents/Frameworks/Sparkle.framework/Sparkle'; do
+            architectures=" $(lipo -archs "$binary") "
+            [[ "$architectures" == *" arm64 "* && "$architectures" == *" x86_64 "* ]]
+          done

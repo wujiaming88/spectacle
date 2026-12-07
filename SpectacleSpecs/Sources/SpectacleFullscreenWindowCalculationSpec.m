@@ -17,7 +17,7 @@ describe(@"SpectacleFullscreenWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionFullscreen];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 1440.0f, 873.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 1440.0f, 873.0f)));
   });
 });
 SpecEnd

@@ -17,7 +17,7 @@ describe(@"SpectacleLeftHalfWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionLeftHalf];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 720.0f, 873.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 720.0f, 873.0f)));
   });
 
   it(@"should calculate a window's CGRect in the left 2/3 of the screen", ^{
@@ -25,7 +25,7 @@ describe(@"SpectacleLeftHalfWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionLeftHalf];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 960.0f, 873.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 960.0f, 873.0f)));
   });
 
   it(@"should calculate a window's CGRect in the left 1/3 of the screen", ^{
@@ -33,7 +33,7 @@ describe(@"SpectacleLeftHalfWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionLeftHalf];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 480.0f, 873.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 480.0f, 873.0f)));
   });
 });
 SpecEnd

@@ -1,5 +1,8 @@
 #import "SpectacleShortcutUserDefaultsStorage.h"
 
+// 保留旧版归档兼容性；当前持久化由 SpectacleShortcutJSONStorage 负责。
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
 @implementation SpectacleShortcutUserDefaultsStorage
 
 + (void)initialize
@@ -72,3 +75,5 @@
 }
 
 @end
+
+#pragma clang diagnostic pop
