@@ -1,6 +1,6 @@
 # Spectacle
 
-[![Build Status](https://travis-ci.org/eczarny/spectacle.svg?branch=master)](https://travis-ci.org/eczarny/spectacle)
+[![macOS compatibility](https://github.com/wujiaming88/spectacle/actions/workflows/macos.yml/badge.svg)](https://github.com/wujiaming88/spectacle/actions/workflows/macos.yml)
 
 Easily organize windows without using a mouse.
 
@@ -11,6 +11,33 @@ Easily organize windows without using a mouse.
 Thanks to all the folks that have made Spectacle the first app they install a new Mac!
 
 _Spectacle users have recommended [Rectangle](https://github.com/rxhanson/Rectangle) as an open source alternative._
+
+## Modern macOS development in this fork
+
+Use the **Spectacle Modern** shared scheme for current Xcode and Apple Silicon.
+It builds the same Objective-C application and bundled JavaScript layouts, with
+native `arm64` and `x86_64` Release slices. Existing shortcuts, JSON preferences,
+bundle identifier, window actions and update feed remain compatible.
+
+The Modern scheme targets macOS 12+ on both Intel and Apple Silicon, matching
+the deployment-target floor enforced by Xcode 27.2.
+The original **Spectacle** scheme retains its macOS 10.9 deployment target for
+older Xcode toolchains that still contain `libarclite`. Current Xcode cannot build
+that legacy target; do not lower the Modern scheme's deployment target to work
+around compiler errors. Legacy runtime compatibility still needs a test on an
+actual older Mac.
+
+Sparkle is pinned to 1.27.1, whose universal framework preserves the existing
+`SUUpdater` API and macOS 10.9 support. This is a compatibility update, not a
+migration to Sparkle 2; the upstream update feed and signing key are unchanged.
+Test frameworks keep their locked versions. The bootstrap script uses Carthage
+to check out locked dependencies, then explicitly builds their macOS schemes
+from source for both architectures. This avoids old Intel-only binaries and
+Carthage selecting an iOS scheme as a Mac Catalyst target on current Xcode.
+
+On macOS 13+, new login items use `SMAppService`. Existing legacy login items are
+recognized without automatic migration. Registration errors are displayed, and
+pending approval opens the Login Items page in System Settings.
 
 ## System requirements
 
@@ -87,13 +114,47 @@ Most applications built with the Cocoa frameworks can be readily manipulated via
 
 Spectacle uses [Carthage][5]. Before building Spectacle in Xcode run:
 
-    $ carthage bootstrap --platform Mac
+    $ scripts/bootstrap.sh
+
+This script requires full Xcode (Command Line Tools alone are insufficient).
+If Xcode is not selected globally, set `DEVELOPER_DIR` to its
+`Xcode.app/Contents/Developer` directory before running it.
 
 Once Carthage builds Spectacle's dependencies open the Xcode project:
 
     $ open Spectacle.xcodeproj
 
-After Xcode finishes loading the workspace press &#8984;R to run Spectacle.
+After Xcode finishes loading the workspace, select **Spectacle Modern** and
+press &#8984;R to run Spectacle.
+
+Run the regression suite on the current machine:
+
+```sh
+xcodebuild -project Spectacle.xcodeproj -scheme 'Spectacle Modern' \
+  -destination "platform=macOS,arch=$(uname -m)" test
+```
+
+Build a universal release:
+
+```sh
+xcodebuild -project Spectacle.xcodeproj -scheme 'Spectacle Modern' \
+  -configuration 'Modern Release' ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO build
+```
+
+CGRect assertions box values as `NSValue` to avoid undefined array-varargs
+behavior in the legacy assertion library on modern x86_64 compilers. The window
+calculator test double uses explicit methods instead of forwarding multiple
+CGRect arguments through the old mock library on arm64.
+
+The test host skips application startup so tests do not register global hotkeys,
+write personal shortcut settings, or display the accessibility permission dialog.
+The macOS workflow runs native tests on Apple Silicon and Intel runners and
+checks both slices of the release application and its Sparkle framework.
+
+For an Intel-only legacy build, use an older compatible Xcode and bootstrap the
+locked dependencies with `carthage bootstrap --platform Mac` before selecting the
+original **Spectacle** scheme. Keep legacy dependency products separate from the
+Modern scheme's test frameworks, which require macOS 12 or later.
 
 # License
 

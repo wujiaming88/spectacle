@@ -18,7 +18,7 @@ describe(@"SpectacleLowerRightWindowCalculation", ^{
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionLowerRight];
 
-    expect(result.windowRect).to.equal(CGRectMake(720.0f, 4.0f, 720.0f, 436.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(720.0f, 4.0f, 720.0f, 436.0f)));
   });
 });
 SpecEnd

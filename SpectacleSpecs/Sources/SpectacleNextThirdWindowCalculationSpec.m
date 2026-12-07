@@ -17,7 +17,7 @@ describe(@"SpectacleNextThirdWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionNextThird];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 480.0f, 873.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 480.0f, 873.0f)));
   });
 
   it(@"should calculate a window's CGRect in the second horizontal third of the screen", ^{
@@ -25,7 +25,7 @@ describe(@"SpectacleNextThirdWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionNextThird];
-    expect(result.windowRect).to.equal(CGRectMake(480.0f, 4.0f, 480.0f, 873.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(480.0f, 4.0f, 480.0f, 873.0f)));
   });
 
   it(@"should calculate a window's CGRect in the last horizontal third of the screen", ^{
@@ -33,7 +33,7 @@ describe(@"SpectacleNextThirdWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionNextThird];
-    expect(result.windowRect).to.equal(CGRectMake(960.0f, 4.0f, 480.0f, 873.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(960.0f, 4.0f, 480.0f, 873.0f)));
   });
 
   it(@"should calculate a window's CGRect in the first vertical third of the screen", ^{
@@ -41,7 +41,7 @@ describe(@"SpectacleNextThirdWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionNextThird];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 586.0f, 1440.0f, 291.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 586.0f, 1440.0f, 291.0f)));
   });
 
   it(@"should calculate a window's CGRect in the second vertical third of the screen", ^{
@@ -50,7 +50,7 @@ describe(@"SpectacleNextThirdWindowCalculation", ^{
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionNextThird];
 
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 295.0f, 1440.0f, 291.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 295.0f, 1440.0f, 291.0f)));
   });
 
   it(@"should calculate a window's CGRect in the last vertical third of the screen", ^{
@@ -58,7 +58,7 @@ describe(@"SpectacleNextThirdWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionNextThird];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 1440.0f, 291.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 1440.0f, 291.0f)));
   });
 });
 SpecEnd

@@ -17,7 +17,7 @@ describe(@"SpectacleBottomHalfWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionBottomHalf];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 1440.0f, 436.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 1440.0f, 436.0f)));
   });
 
   it(@"should calculate a window's CGRect in the bottom 2/3 of the screen", ^{
@@ -25,7 +25,7 @@ describe(@"SpectacleBottomHalfWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionBottomHalf];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 1440.0f, 582.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 1440.0f, 582.0f)));
   });
 
   it(@"should calculate a window's CGRect in the bottom 1/3 of the screen", ^{
@@ -33,7 +33,7 @@ describe(@"SpectacleBottomHalfWindowCalculation", ^{
                                                                           visibleFrameOfSourceScreen:visibleFrameSourceScreen
                                                                      visibleFrameOfDestinationScreen:visibleFrameDestinationScreen
                                                                                               action:kSpectacleWindowActionBottomHalf];
-    expect(result.windowRect).to.equal(CGRectMake(0.0f, 4.0f, 1440.0f, 291.0f));
+    expect(@(result.windowRect)).to.equal(@(CGRectMake(0.0f, 4.0f, 1440.0f, 291.0f)));
   });
 });
 SpecEnd
